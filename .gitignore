@@ -1,0 +1,59 @@
+# =============================================================================
+# 【太微算核 / TaiWei-NN】Git 忽略规则
+# =============================================================================
+
+# C/C++ 构建目录与编译产物
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Makefile.cmake
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.suo
+*.user
+
+# Keil MDK / ARM MCU 工具链产物
+*.axf
+*.hex
+*.bin.tmp
+*.crf
+*.d
+*.dep
+*.lnp
+*.lst
+*.map
+*.sct
+*.uvguix.*
+Listings/
+Objects/
+
+# Python 字节码与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# 编辑器与操作系统临时文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
