@@ -87,8 +87,11 @@ static tw_status_t tw_validate_tensor(
         if ((uint64_t)t->data_offset + (uint64_t)t->byte_size > (uint64_t)arena_size) {
             return TW_ERR_INVALID_GRAPH;
         }
-    } else {
+    }  else {
         if ((uint64_t)t->data_offset + (uint64_t)t->byte_size > (uint64_t)weight_pool_size) {
+            return TW_ERR_INVALID_GRAPH;
+        }
+        if (elem_size >= 4U && ((t->data_offset & 3U) != 0U)) {
             return TW_ERR_INVALID_GRAPH;
         }
     }
@@ -185,6 +188,11 @@ static tw_status_t tw_model_parse_internal(tw_model_t *model, const uint8_t *raw
     uint32_t                 i;
     tw_status_t              st;
 
+    /* 零拷贝原地解析要求模型首地址至少满足 4 字节对齐 */
+    if (((uintptr_t)raw & 3U) != 0U) {
+        return TW_ERR_INVALID_ARG;
+    }
+
     if (size < TW_HEADER_SIZE) {
         return TW_ERR_TRUNCATED;
     }
@@ -241,6 +249,11 @@ static tw_status_t tw_model_parse_internal(tw_model_t *model, const uint8_t *raw
         param_pool_size = (size_t)(hdr->total_size - hdr->param_pool_offset);
     }
     weight_pool_size = (size_t)(hdr->total_size - hdr->weight_pool_offset);
+
+    /* 描述符表与常量权重池起始偏移必须满足 4 字节对齐 */
+    if (((hdr->tensor_table_offset | hdr->op_table_offset | hdr->weight_pool_offset) & 3U) != 0U) {
+        return TW_ERR_INVALID_GRAPH;
+    }
 
     if ((uint32_t)hdr->input_tensor_idx >= hdr->num_tensors ||
         (uint32_t)hdr->output_tensor_idx >= hdr->num_tensors) {

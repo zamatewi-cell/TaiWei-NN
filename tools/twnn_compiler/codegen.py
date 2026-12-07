@@ -315,12 +315,26 @@ def export_c_header(
     lines.append("")
     lines.append("#include <stdint.h>")
     lines.append("")
+    lines.extend([
+        "#if !defined(TW_ALIGN16)",
+        "#if defined(__CC_ARM)",
+        "#define TW_ALIGN16 __align(16)",
+        "#elif defined(__GNUC__) || defined(__clang__)",
+        "#define TW_ALIGN16 __attribute__((aligned(16)))",
+        "#elif defined(_MSC_VER)",
+        "#define TW_ALIGN16 __declspec(align(16))",
+        "#else",
+        "#define TW_ALIGN16",
+        "#endif",
+        "#endif",
+        "",
+    ])
     lines.append(f"#define {size_macro} {len(blob)}U")
     if qgraph is not None:
         lines.append(f"#define {arena_macro} {qgraph.arena_size}U")
         lines.append(f"#define {naive_macro} {qgraph.naive_arena_size}U")
     lines.append("")
-    lines.append(f"static const uint8_t {arr_name}[{size_macro}] = {{")
+    lines.append(f"TW_ALIGN16 static const uint8_t {arr_name}[{size_macro}] = {{")
 
     cols = 12
     for i in range(0, len(blob), cols):

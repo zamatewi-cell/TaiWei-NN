@@ -12,11 +12,23 @@
 
 #include <stdint.h>
 
+#if !defined(TW_ALIGN16)
+#if defined(__CC_ARM)
+#define TW_ALIGN16 __align(16)
+#elif defined(__GNUC__) || defined(__clang__)
+#define TW_ALIGN16 __attribute__((aligned(16)))
+#elif defined(_MSC_VER)
+#define TW_ALIGN16 __declspec(align(16))
+#else
+#define TW_ALIGN16
+#endif
+#endif
+
 #define DIGITS_RESNET_MODEL_SIZE 13968U
 #define DIGITS_RESNET_ARENA_SIZE 4608U
 #define DIGITS_RESNET_NAIVE_ARENA_SIZE 8720U
 
-static const uint8_t g_digits_resnet_model_data[DIGITS_RESNET_MODEL_SIZE] = {
+TW_ALIGN16 static const uint8_t g_digits_resnet_model_data[DIGITS_RESNET_MODEL_SIZE] = {
     0x54U, 0x57U, 0x4EU, 0x4EU, 0x01U, 0x00U, 0x00U, 0x00U, 0x90U, 0x36U, 0x00U, 0x00U,
     0x8EU, 0x83U, 0x8EU, 0x39U, 0x22U, 0x00U, 0x00U, 0x00U, 0x0CU, 0x00U, 0x00U, 0x00U,
     0x00U, 0x12U, 0x00U, 0x00U, 0x10U, 0x22U, 0x00U, 0x00U, 0x40U, 0x00U, 0x00U, 0x00U,

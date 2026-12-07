@@ -213,7 +213,7 @@ typedef struct tw_test_builder {
 } tw_test_builder_t;
 
 static tw_test_builder_t g_builder;
-static uint8_t g_model_buf[BUILDER_MAX_MODEL_BYTES];
+TW_ALIGN16 static uint8_t g_model_buf[BUILDER_MAX_MODEL_BYTES];
 static uint8_t g_arena_buf[65536];
 static uint8_t g_scratch_buf[65536];
 
@@ -931,6 +931,23 @@ static void test_defensive_validation(void) {
                   TW_ERR_INVALID_ARG, "输出长度不匹配拦截");
 
     tw_model_unload(&model);
+
+    /* 7. 首地址未对齐拦截回归测试（offset = 0 通过，offset = 1/2/3 安全拦截且零 UB） */
+    {
+        TW_ALIGN16 static uint8_t misalign_buf[BUILDER_MAX_MODEL_BYTES + 16U];
+        size_t off;
+        for (off = 0U; off < 4U; ++off) {
+            memcpy(misalign_buf + off, g_model_buf, msize);
+            if (off == 0U) {
+                EXPECT_EQ_I32(tw_model_load_buffer(&model, misalign_buf + off, msize),
+                            TW_OK, "16B 对齐首地址 (offset=0) 应正常加载");
+                tw_model_unload(&model);
+            } else {
+                EXPECT_EQ_I32(tw_model_load_buffer(&model, misalign_buf + off, msize),
+                            TW_ERR_INVALID_ARG, "非 4B 对齐首地址 (offset=1/2/3) 应安全拦截");
+            }
+        }
+    }
 }
 
 /* =========================================================================

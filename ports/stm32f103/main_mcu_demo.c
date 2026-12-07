@@ -46,17 +46,9 @@
 #define MCU_CHANNELS      4U
 #define MCU_INPUT_LEN     (MCU_SEQ_LEN * MCU_CHANNELS) /* 256 字节 */
 
-/* 16 字节对齐提示宏（兼容 Keil ARMCC / ARMCLANG / GCC / MSVC） */
-#if defined(__GNUC__) || defined(__clang__)
-#define TW_ALIGN16 __attribute__((aligned(16)))
-#elif defined(_MSC_VER)
-#define TW_ALIGN16 __declspec(align(16))
-#else
-#define TW_ALIGN16
-#endif
 
 /** 静态激活内存池：严格 1,280 字节（位于 STM32 20KB SRAM 中） */
-static TW_ALIGN16 uint8_t s_arena[SENSOR_ANOM_ARENA_SIZE];
+TW_ALIGN16 static uint8_t s_arena[SENSOR_ANOM_ARENA_SIZE];
 
 /** 静态只读模型句柄与运行时上下文（无堆分配） */
 static tw_model_t   s_model;

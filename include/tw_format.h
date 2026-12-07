@@ -66,6 +66,18 @@ extern "C" {
 /** 静态 Arena 与权重池推荐字节对齐粒度（兼顾 AVX2/NEON 与 MCU DMA） */
 #define TW_ARENA_ALIGN      16U
 
+#if !defined(TW_ALIGN16)
+#if defined(__CC_ARM)
+#define TW_ALIGN16 __align(16)
+#elif defined(__GNUC__) || defined(__clang__)
+#define TW_ALIGN16 __attribute__((aligned(16)))
+#elif defined(_MSC_VER)
+#define TW_ALIGN16 __declspec(align(16))
+#else
+#define TW_ALIGN16
+#endif
+#endif
+
 /* =========================================================================
  * 数据类型、存储类型、算子类型与激活函数枚举
  * ========================================================================= */

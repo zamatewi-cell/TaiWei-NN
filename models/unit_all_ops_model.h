@@ -12,11 +12,23 @@
 
 #include <stdint.h>
 
+#if !defined(TW_ALIGN16)
+#if defined(__CC_ARM)
+#define TW_ALIGN16 __align(16)
+#elif defined(__GNUC__) || defined(__clang__)
+#define TW_ALIGN16 __attribute__((aligned(16)))
+#elif defined(_MSC_VER)
+#define TW_ALIGN16 __declspec(align(16))
+#else
+#define TW_ALIGN16
+#endif
+#endif
+
 #define UNIT_ALL_OPS_MODEL_SIZE 3328U
 #define UNIT_ALL_OPS_ARENA_SIZE 1536U
 #define UNIT_ALL_OPS_NAIVE_ARENA_SIZE 2592U
 
-static const uint8_t g_unit_all_ops_model_data[UNIT_ALL_OPS_MODEL_SIZE] = {
+TW_ALIGN16 static const uint8_t g_unit_all_ops_model_data[UNIT_ALL_OPS_MODEL_SIZE] = {
     0x54U, 0x57U, 0x4EU, 0x4EU, 0x01U, 0x00U, 0x00U, 0x00U, 0x00U, 0x0DU, 0x00U, 0x00U,
     0x94U, 0xC9U, 0xBBU, 0xA6U, 0x1BU, 0x00U, 0x00U, 0x00U, 0x0BU, 0x00U, 0x00U, 0x00U,
     0x00U, 0x06U, 0x00U, 0x00U, 0x20U, 0x0AU, 0x00U, 0x00U, 0x40U, 0x00U, 0x00U, 0x00U,
